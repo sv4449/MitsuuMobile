@@ -1,0 +1,39 @@
+name: Build MitsuuMobile APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MitsuuMobile-Android-Project.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get project
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          unzip -q MitsuuMobile-Android-Project.zip -d unpacked
+
+      - name: Build APK
+        run: |
+          cd unpacked/MitsuuMobile
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MitsuuMobile-APK
+          path: unpacked/MitsuuMobile/app/build/outputs/apk/debug/app-debug.apk
